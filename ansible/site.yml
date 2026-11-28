@@ -1,0 +1,50 @@
+- name: Bootstrap
+  hosts: report
+  gather_facts: false
+  tasks:
+    - name: Install python
+      ansible.builtin.raw: >
+        test -x /user/bin/python3 || (apt-get update -y && apt-get install -y python3)
+      register: bootstrap
+      changed_when: "'Setting up python3' in bootstrap.stdout"
+
+- name: nginx report site
+  hosts: report
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Read summary json
+      ansible.builtin.slurp:
+        src: /out/summary.json
+      register: summary_slurp
+
+    - name: Parse summary json
+      ansible.builtin.set_fact:
+        summary: "{{ (summary_slurp.content | b64decode) | from_json }}"
+
+    - name: Render nginx config
+      ansible.builtin.template:
+        src: templates/site.conf.j2
+        dest: /etc/nginx/sites-enabled/default
+      notify: Reload nginx
+
+    - name: Render report page
+      ansible.builtin.template:
+        src: templates/page.j2
+        dest: /var/www/html/index.html
+      notify: Reload nginx
+
+    - name: nginx service check
+      ansible.builtin.service:
+        name: nginx
+        state: started
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
