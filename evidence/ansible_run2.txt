@@ -1,0 +1,32 @@
+
+PLAY [Bootstrap] ***************************************************************
+
+TASK [Install python] **********************************************************
+ok: [pa3-report]
+
+PLAY [nginx report site] *******************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [pa3-report]
+
+TASK [Install nginx] ***********************************************************
+ok: [pa3-report]
+
+TASK [Read summary json] *******************************************************
+ok: [pa3-report]
+
+TASK [Parse summary json] ******************************************************
+ok: [pa3-report]
+
+TASK [Render nginx config] *****************************************************
+ok: [pa3-report]
+
+TASK [Render report page] ******************************************************
+ok: [pa3-report]
+
+TASK [nginx service check] *****************************************************
+ok: [pa3-report]
+
+PLAY RECAP *********************************************************************
+pa3-report                 : ok=8    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

@@ -1,4 +1,4 @@
-FROM python:3
+FROM python:3.13
 WORKDIR /app
 RUN useradd --system --create-home --shell /usr/sbin/nologin appuser
 RUN mkdir -p /out
